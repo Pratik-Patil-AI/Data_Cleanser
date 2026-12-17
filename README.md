@@ -13,7 +13,6 @@ You are a **Data Analyst** at a healthcare company. The patient records have mis
 
 ## 📁 Project Structure
 ```
-patient-health-data-cleaning/
 ├── Data_Cleaning_Missing_Values_and_Outliers.ipynb   # Main notebook (already run)
 ├── README.md
 ├── data/
