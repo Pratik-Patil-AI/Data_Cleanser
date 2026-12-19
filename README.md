@@ -13,7 +13,7 @@ fix them, and prepare the data to predict **disease risk** (is the patient at hi
 
 ## 📁 Project Structure
 ```
-├── Data_Cleaning_Missing_Values_and_Outliers.ipynb   # Main notebook (Parts A to C)
+├── Data_Cleaning.ipynb   # Main notebook (Parts A to C)
 ├── README.md
 ├── requirements.txt
 ├── data/
