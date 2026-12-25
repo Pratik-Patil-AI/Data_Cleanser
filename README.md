@@ -2,7 +2,7 @@
 
 Handling missing values and outliers in a patient health dataset, to prepare it for predicting **disease risk**.
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-blue) ![pandas](https://img.shields.io/badge/pandas-2.x-150458)
+![Python](https://img.shields.io/badge/Python-3.10%2B-blue) ![pandas](https://img.shields.io/badge/pandas-2.x-150458) ![scikit-learn](https://img.shields.io/badge/scikit--learn-1.x-F7931E)
 
 ## 🎯 Goal
 Load the data, find missing values and extreme readings, fix them and save a clean dataset.
@@ -12,6 +12,7 @@ The target is `disease_risk` (1 = high risk, 0 = low risk), a binary classificat
 ```
 ├── Data_Cleaning.ipynb
 ├── README.md
+├── Theory.pdf
 ├── requirements.txt
 ├── data/
 │   ├── patient_health_records.csv
@@ -20,7 +21,7 @@ The target is `disease_risk` (1 = high risk, 0 = low risk), a binary classificat
 ```
 
 ## 🗂️ Dataset
-A **synthetic** dataset with 5,000 rows and 9 columns. No real personal data is used.
+A **synthetic** dataset with 5,000 rows and 9 columns. No real personal data is used. There are no duplicate rows.
 
 | Group | Columns |
 |---|---|
@@ -28,10 +29,10 @@ A **synthetic** dataset with 5,000 rows and 9 columns. No real personal data is 
 | Health readings | bmi, blood_pressure, cholesterol, glucose |
 | Target | disease_risk |
 
-## 🧩 Missing Values
+## 🧩 Part A: Missing Values
 ![Missing values](images/01_missing_values.png)
 
-| Column | Missing | Fix |
+| Column | Missing | Final fix |
 |---|---|---|
 | glucose | 494 (9.88%) | Median |
 | cholesterol | 461 (9.22%) | Median |
@@ -40,37 +41,52 @@ A **synthetic** dataset with 5,000 rows and 9 columns. No real personal data is 
 | age | 191 (3.82%) | Median |
 | gender | 151 (3.02%) | Mode |
 
-There are no duplicate rows.
+**Techniques tried:** Simple Imputer (mean, median, most frequent), Missing Indicator + Random Sample, KNN and MICE.
 
-## 🚨 Outliers
-![Outliers before](images/02_outliers_before.png)
+![Random sample imputation](images/02_random_sample_age.png)
 
-Outliers were found with the **IQR method** (1.5 × IQR), after filling missing values.
+Random sample imputation keeps the shape of the `age` distribution.
 
-| Column | Outliers |
+![Imputation comparison](images/03_imputation_std_comparison.png)
+
+Random sample stays closest to the original spread for age, cholesterol and glucose. Median is used in the final data because it is simple and not affected by outliers.
+
+## 🚨 Part B: Outliers
+![Outliers before](images/04_outliers_before.png)
+
+| Column | Z-score | IQR | Percentile (1-99) | Winsorization (5-95) |
+|---|---|---|---|---|
+| bmi | 53 | 95 | 73 | 482 |
+| blood_pressure | 70 | 97 | 100 | 499 |
+| cholesterol | 47 | 124 | 100 | 500 |
+| glucose | 74 | 107 | 50 | 496 |
+
+| Method | Rows left |
 |---|---|
-| bmi | 95 |
-| blood_pressure | 97 |
-| cholesterol | 124 |
-| glucose | 107 |
+| Z-score | 4766 |
+| IQR | 4592 |
+| Percentile | 4690 |
+| Winsorization | 5000 |
 
-Values outside the limits were **capped** at the limits, so no rows were removed.
+![Rows left](images/05_outlier_rows_left.png)
 
-![Outliers after](images/03_outliers_after.png)
+## ✅ Part C: Final Clean Data
+Values outside the **IQR limits** were capped at the limits, so no rows were removed.
 
-## 📊 Visualisation
-![Disease risk count](images/04_disease_risk_count.png)
+![Outliers after](images/06_outliers_after.png)
+
+![Disease risk count](images/07_disease_risk_count.png)
 
 About **27.5%** of patients are high risk, so the classes are imbalanced.
 
-![Correlation heatmap](images/05_correlation_heatmap.png)
+![Correlation heatmap](images/08_correlation_heatmap.png)
 
 `age` has the strongest correlation with `disease_risk` (0.40), followed by `blood_pressure` (0.32).
 The heatmap uses the data after cleaning.
 
-## ✅ Summary
+## 📝 Summary
 - Missing values filled with median (numbers) and mode (text).
-- Outliers capped using IQR.
+- Outliers capped using IQR limits.
 - All 5,000 patients kept, and the result saved as `patient_health_records_cleaned.csv`.
 
 **Note:** medians and limits were calculated on all rows. For modelling, calculate them on the training data only.
@@ -80,10 +96,11 @@ The heatmap uses the data after cleaning.
 pip install -r requirements.txt
 jupyter notebook Data_Cleaning.ipynb
 ```
-Before running, change the CSV path in the notebook to `data/patient_health_records.csv`.
+Before running, change the CSV path in the notebook to `data/patient_health_records.csv`,
+and the save path to `data/patient_health_records_cleaned.csv`.
 
 ## 🛠️ Tools Used
-Python · pandas · NumPy · Matplotlib · Seaborn · Jupyter
+Python · pandas · NumPy · Matplotlib · Seaborn · scikit-learn · Jupyter
 
 ## Author
 **Pratik Patil** · GitHub: [@Pratik-Patil-AI](https://github.com/Pratik-Patil-AI)
