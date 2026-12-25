@@ -13,7 +13,6 @@ The target is `disease_risk` (1 = high risk, 0 = low risk), a binary classificat
 ├── Data_Cleaning.ipynb
 ├── README.md
 ├── Theory.pdf
-├── requirements.txt
 ├── data/
 │   ├── patient_health_records.csv
 │   └── patient_health_records_cleaned.csv
@@ -88,16 +87,6 @@ The heatmap uses the data after cleaning.
 - Missing values filled with median (numbers) and mode (text).
 - Outliers capped using IQR limits.
 - All 5,000 patients kept, and the result saved as `patient_health_records_cleaned.csv`.
-
-**Note:** medians and limits were calculated on all rows. For modelling, calculate them on the training data only.
-
-## 🚀 How to Run
-```bash
-pip install -r requirements.txt
-jupyter notebook Data_Cleaning.ipynb
-```
-Before running, change the CSV path in the notebook to `data/patient_health_records.csv`,
-and the save path to `data/patient_health_records_cleaned.csv`.
 
 ## 🛠️ Tools Used
 Python · pandas · NumPy · Matplotlib · Seaborn · scikit-learn · Jupyter
